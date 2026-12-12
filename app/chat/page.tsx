@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./page.module.css";
 
@@ -23,6 +23,14 @@ interface ChatDetails extends Chat {
   documents: Array<{ id: string; filename: string }>;
 }
 
+const getAuthHeaders = () => {
+  const token = localStorage.getItem("token");
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  };
+};
+
 export default function ChatPage() {
   const router = useRouter();
   const [chats, setChats] = useState<Chat[]>([]);
@@ -35,29 +43,7 @@ export default function ChatPage() {
   const [deletingChatId, setDeletingChatId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      router.push("/");
-      return;
-    }
-
-    loadChats();
-  }, [router]);
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [currentChat?.messages]);
-
-  const getAuthHeaders = () => {
-    const token = localStorage.getItem("token");
-    return {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    };
-  };
-
-  const loadChats = async () => {
+  const loadChats = useCallback(async () => {
     try {
       const response = await fetch("/api/chats", {
         headers: getAuthHeaders(),
@@ -73,7 +59,21 @@ export default function ChatPage() {
     } catch (error) {
       console.error("Error loading chats:", error);
     }
-  };
+  }, [router]);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      router.push("/");
+      return;
+    }
+
+    loadChats();
+  }, [router, loadChats]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [currentChat?.messages]);
 
   const loadChat = async (chatId: string) => {
     try {
@@ -145,7 +145,9 @@ export default function ChatPage() {
         return;
       }
 
-      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
 
       await loadChat(currentChat.id);
     } catch (error) {
@@ -229,10 +231,10 @@ export default function ChatPage() {
 
       const updatedChat = await response.json();
 
-      // Оновлюємо список чатів
+      // Update the chat list
       setChats(chats.map((chat) => (chat.id === chatId ? updatedChat : chat)));
 
-      // Оновлюємо поточний чат якщо він редагується
+      // Update the open chat if it is the one being renamed
       if (currentChat?.id === chatId) {
         setCurrentChat({ ...currentChat, title: updatedChat.title });
       }
@@ -275,10 +277,10 @@ export default function ChatPage() {
         throw new Error(error.error || "Помилка видалення");
       }
 
-      // Видаляємо чат зі списку
+      // Remove the chat from the list
       setChats(chats.filter((chat) => chat.id !== deletingChatId));
 
-      // Якщо видаляємо поточний чат, очищаємо його
+      // Clear the view if the open chat was deleted
       if (currentChat?.id === deletingChatId) {
         setCurrentChat(null);
       }

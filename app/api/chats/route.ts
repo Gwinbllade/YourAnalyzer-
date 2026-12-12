@@ -7,7 +7,7 @@ const createChatSchema = z.object({
   title: z.string().optional(),
 })
 
-// Отримати всі чати користувача
+// Get all of the user's chats
 export async function GET(request: NextRequest) {
   try {
     const user = await getAuthUser(request)
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// Створити новий чат
+// Create a new chat
 export async function POST(request: NextRequest) {
   try {
     const user = await getAuthUser(request)

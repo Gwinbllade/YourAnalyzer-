@@ -57,7 +57,7 @@ model Document {
 model DocumentChunk {
   id         String   @id @default(cuid())
   content    String   @db.Text
-  embedding  String   // Зберігаємо як JSON, але в БД буде vector через raw SQL
+  embedding  Unsupported("vector(1536)") // pgvector column, read and written with raw SQL
   documentId String
   chunkIndex Int
   createdAt  DateTime @default(now())

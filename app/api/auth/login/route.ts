@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { email, password } = loginSchema.parse(body)
 
-    // Знаходимо користувача
+    // Find the user
     const user = await prisma.user.findUnique({
       where: { email },
     })
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Перевіряємо пароль
+    // Verify the password
     const isValid = await verifyPassword(password, user.password)
 
     if (!isValid) {
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Генеруємо токен
+    // Generate a token
     const token = generateToken({
       userId: user.id,
       email: user.email,

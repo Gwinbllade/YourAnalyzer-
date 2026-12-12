@@ -9,7 +9,7 @@ export const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 })
 
-// Функція для створення embeddings
+// Create an embedding for a piece of text
 export async function createEmbedding(text: string): Promise<number[]> {
   const response = await openai.embeddings.create({
     model: 'text-embedding-ada-002',
@@ -19,13 +19,13 @@ export async function createEmbedding(text: string): Promise<number[]> {
   return response.data[0].embedding
 }
 
-// Функція для пошуку схожих чанків
+// Find the chunks most similar to an embedding within one chat's documents
 export async function findSimilarChunks(
   embedding: number[],
   chatId: string,
   limit: number = 5
 ) {
-  // Використовуємо Prisma raw query для пошуку з pgvector
+  // Prisma does not support pgvector natively, so use a raw query
   const embeddingStr = `[${embedding.join(',')}]`
   
   const results = await prisma.$queryRawUnsafe<Array<{

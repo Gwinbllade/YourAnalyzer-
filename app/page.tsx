@@ -65,7 +65,7 @@ export default function Home() {
         <form onSubmit={handleSubmit} className={styles.form}>
           {!isLogin && (
             <div className={styles.inputGroup}>
-              <label htmlFor="name">Ім'я</label>
+              <label htmlFor="name">Ім&apos;я</label>
               <input
                 id="name"
                 type="text"

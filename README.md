@@ -1,140 +1,129 @@
-# ChatGPT Analog - Веб-застосунок з підтримкою PDF документів
+# YourAnalyzer
 
-Це повнофункціональний аналог ChatGPT, побудований на Next.js з використанням OpenAI API та векторної бази даних PostgreSQL з pgvector.
+A web chat application that answers questions about your documents. It connects to the OpenAI API and uses Retrieval-Augmented Generation (RAG): uploaded PDF files are split into fragments, turned into embeddings, stored in a vector database, and used as context for the answers.
 
-## Особливості
+## Features
 
-- 🔐 Аутентифікація користувачів (реєстрація/вхід)
-- 💬 Створення та управління чатами
-- 📄 Завантаження PDF файлів
-- 🔍 RAG (Retrieval-Augmented Generation) - використання контексту з PDF для відповідей
-- 🎨 Сучасний та зручний інтерфейс
+- User registration and sign-in (JWT)
+- Multiple chats per user: create, rename, delete
+- PDF upload, separate for each chat
+- Semantic search over the uploaded documents
+- Answers that take both the documents and the chat history into account
 
-## Технології
+The user interface is in Ukrainian.
 
-- **Frontend**: Next.js 14, React, TypeScript
-- **Backend**: Next.js API Routes
-- **База даних**: PostgreSQL з pgvector
-- **ORM**: Prisma
-- **AI**: OpenAI API (GPT-3.5-turbo, text-embedding-ada-002)
-- **Аутентифікація**: JWT
+## Tech stack
 
-## Встановлення
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js 14 (App Router), React 18, TypeScript |
+| Backend | Next.js API Routes |
+| Database | PostgreSQL with the pgvector extension |
+| ORM | Prisma 5 |
+| AI | OpenAI API: `gpt-3.5-turbo`, `text-embedding-ada-002` |
+| Authentication | JWT, bcrypt |
 
-### 1. Клонування та встановлення залежностей
+## How RAG works
+
+**Indexing** (on PDF upload):
+
+1. The text is extracted from the PDF with `pdf-parse`.
+2. It is split into chunks of 1000 characters with a 200-character overlap (at most 1000 chunks per file).
+3. Each chunk is converted into a 1536-dimensional embedding.
+4. The chunks and their embeddings are saved to PostgreSQL.
+
+**Answering** (on each message):
+
+1. An embedding is created for the question.
+2. The 5 closest chunks of the current chat are selected by cosine distance.
+3. They are added to the system prompt.
+4. The prompt and the chat history are sent to the chat model.
+
+## Getting started
+
+You need Node.js 18.17 or newer, PostgreSQL with pgvector, and an OpenAI API key. See [SETUP.md](SETUP.md) for detailed instructions.
 
 ```bash
 npm install
-```
-
-### 2. Налаштування бази даних
-
-1. Встановіть PostgreSQL (версія 12+)
-2. Встановіть розширення pgvector:
-
-```sql
-CREATE EXTENSION vector;
-```
-
-3. Створіть базу даних:
-
-```sql
-CREATE DATABASE chatgpt_analog;
-```
-
-4. Налаштуйте змінну оточення `DATABASE_URL` у файлі `.env`:
-
-```
-DATABASE_URL="postgresql://user:password@localhost:5432/chatgpt_analog?schema=public"
-```
-
-### 3. Налаштування змінних оточення
-
-Створіть файл `.env` в корені проекту:
-
-```env
-DATABASE_URL="postgresql://user:password@localhost:5432/chatgpt_analog?schema=public"
-OPENAI_API_KEY="your-openai-api-key-here"
-JWT_SECRET="your-super-secret-jwt-key-change-this-in-production"
-```
-
-### 4. Міграція бази даних
-
-```bash
+cp .env.example .env        # then fill in the values
 npx prisma generate
-npx prisma migrate dev --name init
-```
-
-Після міграції виконайте SQL для зміни типу колонки embedding (або використайте файл `prisma/migrations/0001_fix_embedding_type.sql`):
-
-```sql
--- Переконайтеся, що pgvector встановлено
-CREATE EXTENSION IF NOT EXISTS vector;
-
--- Змінюємо тип колонки embedding
-ALTER TABLE "DocumentChunk" ALTER COLUMN embedding TYPE vector(1536) USING embedding::vector(1536);
-```
-
-### 5. Запуск проекту
-
-```bash
+npx prisma migrate deploy   # creates the tables and enables pgvector
 npm run dev
 ```
 
-Відкрийте [http://localhost:3000](http://localhost:3000) у браузері.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Структура проекту
+### Environment variables
+
+| Variable | Description |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `OPENAI_API_KEY` | OpenAI API key |
+| `JWT_SECRET` | Secret used to sign authentication tokens |
+
+### Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Run the production build |
+| `npm run lint` | Run ESLint |
+
+## Usage
+
+1. Register an account on the start page.
+2. Create a chat with the **+ Новий чат** (New chat) button.
+3. Upload a document with the **Завантажити PDF** (Upload PDF) button.
+4. Ask questions about the document.
+
+## Project structure
 
 ```
 .
 ├── app/                    # Next.js App Router
-│   ├── api/               # API routes
-│   │   ├── auth/         # Аутентифікація
-│   │   └── chats/        # API для чатів
-│   ├── chat/             # Сторінка чатів
-│   └── page.tsx          # Головна сторінка (авторизація)
-├── lib/                   # Утиліти
-│   ├── auth.ts           # Функції аутентифікації
-│   ├── db.ts             # Prisma client
-│   ├── openai.ts         # OpenAI інтеграція
-│   ├── pdf-processor.ts  # Обробка PDF
-│   └── middleware.ts     # Middleware для API
-├── prisma/               # Prisma схема
-│   └── schema.prisma     # Схема бази даних
-└── uploads/              # Завантажені PDF файли
+│   ├── api/
+│   │   ├── auth/           # Registration and sign-in
+│   │   └── chats/          # Chats, messages, uploads
+│   ├── chat/               # Chat page
+│   └── page.tsx            # Sign-in / registration page
+├── lib/
+│   ├── auth.ts             # Password hashing and JWT
+│   ├── db.ts               # Prisma client
+│   ├── middleware.ts       # Request authentication
+│   ├── openai.ts           # OpenAI client and similarity search
+│   └── pdf-processor.ts    # PDF parsing, chunking, indexing
+├── prisma/
+│   ├── migrations/         # Database migrations
+│   └── schema.prisma       # Database schema
+└── uploads/                # Uploaded files (not committed)
 ```
 
-## Використання
+## API
 
-1. **Реєстрація**: Створіть новий акаунт на головній сторінці
-2. **Створення чату**: Натисніть "Новий чат" у бічній панелі
-3. **Завантаження PDF**: Натисніть "Завантажити PDF" у чаті та виберіть файл
-4. **Спілкування**: Введіть повідомлення та отримайте відповідь з урахуванням контексту з PDF
+All `/api/chats` endpoints require the `Authorization: Bearer <token>` header.
 
-## API Endpoints
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/api/auth/register` | Register |
+| `POST` | `/api/auth/login` | Sign in |
+| `GET` | `/api/chats` | List chats |
+| `POST` | `/api/chats` | Create a chat |
+| `GET` | `/api/chats/[chatId]` | Get a chat with its messages and documents |
+| `PATCH` | `/api/chats/[chatId]` | Rename a chat |
+| `DELETE` | `/api/chats/[chatId]` | Delete a chat |
+| `POST` | `/api/chats/[chatId]/messages` | Send a message |
+| `POST` | `/api/chats/[chatId]/upload` | Upload a PDF (`multipart/form-data`, field `file`) |
 
-### Аутентифікація
+## Known limitations
 
-- `POST /api/auth/register` - Реєстрація
-- `POST /api/auth/login` - Вхід
+- Only PDF files with a text layer are supported; scanned pages are not recognised.
+- The `pdf-parse` library is old and may reject some unusually structured PDF files.
+- All embeddings of a file are requested at once, so large files can hit OpenAI rate limits.
+- If indexing fails part-way, the document may stay in the list with missing fragments.
+- Deleting a chat removes its database records but not the files in `uploads/`.
+- The whole chat history is sent with every message, so very long chats can exceed the model's context window.
 
-### Чати
-
-- `GET /api/chats` - Отримати всі чати
-- `POST /api/chats` - Створити новий чат
-- `GET /api/chats/[chatId]` - Отримати чат з повідомленнями
-- `DELETE /api/chats/[chatId]` - Видалити чат
-- `POST /api/chats/[chatId]/messages` - Відправити повідомлення
-- `POST /api/chats/[chatId]/upload` - Завантажити PDF
-
-## Примітки
-
-- PDF файли зберігаються локально в директорії `uploads/`
-- Embeddings створюються через OpenAI API (модель text-embedding-ada-002)
-- Для пошуку використовується cosine similarity через pgvector
-- Контекст з PDF додається до системного промпту при відправці повідомлень
-
-## Ліцензія
+## License
 
 MIT
-

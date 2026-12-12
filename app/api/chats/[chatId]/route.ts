@@ -7,7 +7,7 @@ const updateChatSchema = z.object({
   title: z.string().min(1).max(200),
 })
 
-// Отримати чат з повідомленнями
+// Get a chat with its messages
 export async function GET(
   request: NextRequest,
   { params }: { params: { chatId: string } }
@@ -52,7 +52,7 @@ export async function GET(
   }
 }
 
-// Оновити назву чату
+// Rename a chat
 export async function PATCH(
   request: NextRequest,
   { params }: { params: { chatId: string } }
@@ -108,7 +108,7 @@ export async function PATCH(
   }
 }
 
-// Видалити чат
+// Delete a chat
 export async function DELETE(
   request: NextRequest,
   { params }: { params: { chatId: string } }

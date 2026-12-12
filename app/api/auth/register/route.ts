@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { email, password, name } = registerSchema.parse(body)
 
-    // Перевіряємо чи користувач вже існує
+    // Check whether the user already exists
     const existingUser = await prisma.user.findUnique({
       where: { email },
     })
@@ -26,10 +26,10 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Хешуємо пароль
+    // Hash the password
     const hashedPassword = await hashPassword(password)
 
-    // Створюємо користувача
+    // Create the user
     const user = await prisma.user.create({
       data: {
         email,
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    // Генеруємо токен
+    // Generate a token
     const token = generateToken({
       userId: user.id,
       email: user.email,

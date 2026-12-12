@@ -8,7 +8,7 @@ const sendMessageSchema = z.object({
   content: z.string().min(1),
 })
 
-// Відправити повідомлення в чат
+// Send a message to a chat
 export async function POST(
   request: NextRequest,
   { params }: { params: { chatId: string } }
@@ -23,7 +23,7 @@ export async function POST(
       )
     }
 
-    // Перевіряємо чи чат належить користувачу
+    // Make sure the chat belongs to the user
     const chat = await prisma.chat.findFirst({
       where: {
         id: params.chatId,
@@ -41,7 +41,7 @@ export async function POST(
     const body = await request.json()
     const { content } = sendMessageSchema.parse(body)
 
-    // Зберігаємо повідомлення користувача
+    // Save the user's message
     const userMessage = await prisma.message.create({
       data: {
         role: 'user',
@@ -50,33 +50,33 @@ export async function POST(
       },
     })
 
-    // Створюємо embedding для запиту користувача
+    // Create an embedding for the user's query
     const queryEmbedding = await createEmbedding(content)
 
-    // Шукаємо схожі чанки з документів
+    // Find similar document chunks
     const relevantChunks = await findSimilarChunks(
       queryEmbedding,
       params.chatId,
       5
     )
 
-    // Формуємо контекст з релевантних чанків
+    // Build the context from the relevant chunks
     const context = relevantChunks
       .map((chunk) => chunk.content)
       .join('\n\n')
 
-    // Отримуємо історію повідомлень
+    // Load the message history
     const messages = await prisma.message.findMany({
       where: { chatId: params.chatId },
       orderBy: { createdAt: 'asc' },
     })
 
-    // Формуємо промпт з контекстом
+    // Build the system prompt with the context
     const systemPrompt = context
       ? `Ти корисний асистент. Використовуй наступну інформацію з документів для відповіді на питання користувача:\n\n${context}\n\nЯкщо інформація з документів не відповідає на питання, використовуй свої знання.`
       : 'Ти корисний асистент.'
 
-    // Формуємо масив повідомлень для OpenAI
+    // Build the message list for OpenAI
     const openAIMessages: Array<{
       role: 'system' | 'user' | 'assistant'
       content: string
@@ -88,7 +88,7 @@ export async function POST(
       })),
     ]
 
-    // Отримуємо відповідь від OpenAI
+    // Get the reply from OpenAI
     const completion = await openai.chat.completions.create({
       model: 'gpt-3.5-turbo',
       messages: openAIMessages,
@@ -97,7 +97,7 @@ export async function POST(
 
     const assistantMessage = completion.choices[0].message.content || ''
 
-    // Зберігаємо відповідь асистента
+    // Save the assistant's reply
     const savedAssistantMessage = await prisma.message.create({
       data: {
         role: 'assistant',

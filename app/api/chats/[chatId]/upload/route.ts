@@ -19,7 +19,7 @@ export async function POST(
       )
     }
 
-    // Перевіряємо чи чат належить користувачу
+    // Make sure the chat belongs to the user
     const chat = await prisma.chat.findFirst({
       where: {
         id: params.chatId,
@@ -51,24 +51,25 @@ export async function POST(
       )
     }
 
-    // Створюємо директорію для збереження файлів
+    // Create the directory for uploaded files
     const uploadsDir = path.join(process.cwd(), 'uploads', params.chatId)
     await mkdir(uploadsDir, { recursive: true })
 
-    // Зберігаємо файл
+    // Save the file (basename() blocks path traversal via the file name)
     const bytes = await file.arrayBuffer()
     const buffer = Buffer.from(bytes)
-    const filepath = path.join(uploadsDir, file.name)
+    const filename = path.basename(file.name)
+    const filepath = path.join(uploadsDir, filename)
     await writeFile(filepath, buffer)
 
-    // Обробляємо PDF
-    await processPDF(filepath, file.name, params.chatId)
+    // Process the PDF
+    await processPDF(filepath, filename, params.chatId)
 
-    return NextResponse.json({ success: true, filename: file.name })
+    return NextResponse.json({ success: true, filename })
   } catch (error: any) {
     console.error('Upload error:', error)
     
-    // Повертаємо більш детальну інформацію про помилку
+    // Return a more detailed error message
     const errorMessage = error?.message || 'Помилка завантаження файлу'
     return NextResponse.json(
       { error: errorMessage },

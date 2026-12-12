@@ -1,10 +1,10 @@
-// Seed файл для тестування (опціонально)
+// Optional seed file for testing
 import { PrismaClient } from '@prisma/client'
 
 const prisma = new PrismaClient()
 
 async function main() {
-  // Тут можна додати тестові дані
+  // Add test data here
   console.log('Seed completed')
 }
 

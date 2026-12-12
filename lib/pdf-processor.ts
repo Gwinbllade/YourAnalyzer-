@@ -5,10 +5,10 @@ import fs from 'fs/promises'
 import path from 'path'
 import { randomUUID } from 'crypto'
 
-const CHUNK_SIZE = 1000 // кількість символів в чанку
-const CHUNK_OVERLAP = 200 // перекриття між чанками
+const CHUNK_SIZE = 1000 // characters per chunk
+const CHUNK_OVERLAP = 200 // overlap between neighbouring chunks
 
-// Розбиваємо текст на чанки
+// Split text into chunks
 function splitTextIntoChunks(text: string): string[] {
   if (!text || text.length === 0) {
     return []
@@ -16,7 +16,7 @@ function splitTextIntoChunks(text: string): string[] {
 
   const chunks: string[] = []
   let start = 0
-  const step = CHUNK_SIZE - CHUNK_OVERLAP // Реальний крок вперед
+  const step = CHUNK_SIZE - CHUNK_OVERLAP // actual forward step
 
   while (start < text.length) {
     const end = Math.min(start + CHUNK_SIZE, text.length)
@@ -26,10 +26,10 @@ function splitTextIntoChunks(text: string): string[] {
       chunks.push(chunk)
     }
     
-    // Переміщуємося вперед, але не назад
+    // Move forward, never backward
     start += step
     
-    // Захист від нескінченного циклу
+    // Guard against an infinite loop
     if (step <= 0) {
       break
     }
@@ -38,23 +38,23 @@ function splitTextIntoChunks(text: string): string[] {
   return chunks
 }
 
-// Обробка PDF файлу
+// Process a PDF file
 export async function processPDF(
   filePath: string,
   filename: string,
   chatId: string
 ) {
   try {
-    // Читаємо PDF
+    // Read the PDF
     const dataBuffer = await fs.readFile(filePath)
     const data = await pdf(dataBuffer)
 
-    // Перевіряємо чи є текст
+    // Make sure the PDF contains text
     if (!data.text || data.text.trim().length === 0) {
       throw new Error('PDF файл не містить тексту або текст не може бути прочитаний')
     }
 
-    // Створюємо запис документа в БД
+    // Create the document record
     const document = await prisma.document.create({
       data: {
         filename,
@@ -63,20 +63,20 @@ export async function processPDF(
       },
     })
 
-    // Розбиваємо текст на чанки
+    // Split the text into chunks
     const chunks = splitTextIntoChunks(data.text)
 
     if (chunks.length === 0) {
       throw new Error('Не вдалося розбити PDF на чанки')
     }
 
-    // Створюємо embeddings для кожного чанку (обмежуємо кількість для безпеки)
-    const MAX_CHUNKS = 1000 // Максимальна кількість чанків
+    // Create an embedding for each chunk (the count is capped for safety)
+    const MAX_CHUNKS = 1000 // maximum number of chunks
     const chunksToProcess = chunks.slice(0, MAX_CHUNKS)
     
     const chunksWithEmbeddings = await Promise.all(
       chunksToProcess.map(async (chunk, index) => {
-        // Пропускаємо порожні чанки
+        // Skip empty chunks
         if (!chunk || chunk.trim().length === 0) {
           return null
         }
@@ -90,12 +90,12 @@ export async function processPDF(
       })
     )
 
-    // Фільтруємо null значення
+    // Drop the null entries
     const validChunks = chunksWithEmbeddings.filter(
       (chunk): chunk is NonNullable<typeof chunk> => chunk !== null
     )
 
-    // Зберігаємо чанки в БД через raw SQL для підтримки pgvector
+    // Save the chunks with raw SQL because of the pgvector column
     for (const chunk of validChunks) {
       try {
         const embeddingStr = `[${chunk.embedding.join(',')}]`
@@ -111,7 +111,7 @@ export async function processPDF(
         )
       } catch (chunkError) {
         console.error(`Error saving chunk ${chunk.chunkIndex}:`, chunkError)
-        // Продовжуємо з наступним чанком
+        // Continue with the next chunk
       }
     }
 
