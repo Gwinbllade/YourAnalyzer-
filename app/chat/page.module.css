@@ -1,0 +1,589 @@
+.container {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 300px;
+  background: #f5f5f5;
+  border-right: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebarHeader {
+  padding: 20px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.sidebarHeader h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.newChatButton {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+.newChatButton:hover {
+  opacity: 0.9;
+}
+
+.chatList {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.chatItemWrapper {
+  position: relative;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.chatItemWrapper:hover {
+  background: #e8e8e8;
+}
+
+.chatItemWrapper.active {
+  background: #667eea;
+  color: white;
+}
+
+.chatItemWrapper.active:hover {
+  background: #5a6fd8;
+}
+
+.chatItem {
+  width: 100%;
+  padding: 12px;
+  padding-right: 60px;
+  text-align: left;
+  border-radius: 8px;
+  transition: background 0.2s;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.chatTitle {
+  font-weight: 500;
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chatDate {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.chatActions {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.chatItemWrapper:hover .chatActions {
+  opacity: 1;
+}
+
+.editButton,
+.deleteButton {
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+.chatItemWrapper.active .editButton,
+.chatItemWrapper.active .deleteButton {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.editButton:hover,
+.deleteButton:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.chatItemEdit {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.editInput {
+  padding: 8px;
+  border: 2px solid #667eea;
+  border-radius: 4px;
+  font-size: 14px;
+  width: 100%;
+}
+
+.editButtons {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.saveButton,
+.cancelButton {
+  padding: 4px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.saveButton {
+  background: #4caf50;
+  color: white;
+}
+
+.saveButton:hover {
+  background: #45a049;
+}
+
+.cancelButton {
+  background: #f44336;
+  color: white;
+}
+
+.cancelButton:hover {
+  background: #da190b;
+}
+
+.sidebarFooter {
+  padding: 20px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.logoutButton {
+  width: 100%;
+  padding: 12px;
+  background: #f44336;
+  color: white;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+.logoutButton:hover {
+  opacity: 0.9;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: white;
+}
+
+.chatHeader {
+  padding: 20px;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.chatHeader h1 {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.headerTitleWrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.headerEditButton {
+  padding: 6px 12px;
+  background: #f0f0f0;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.2s;
+}
+
+.headerEditButton:hover {
+  background: #e0e0e0;
+}
+
+.headerEdit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.headerEditInput {
+  flex: 1;
+  padding: 8px 12px;
+  border: 2px solid #667eea;
+  border-radius: 8px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.headerSaveButton,
+.headerCancelButton {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+.headerSaveButton {
+  background: #4caf50;
+  color: white;
+}
+
+.headerSaveButton:hover {
+  opacity: 0.9;
+}
+
+.headerCancelButton {
+  background: #f44336;
+  color: white;
+}
+
+.headerCancelButton:hover {
+  opacity: 0.9;
+}
+
+.documents {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: #666;
+}
+
+.documentTag {
+  padding: 4px 12px;
+  background: #e3f2fd;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.uploadButton {
+  margin-left: auto;
+  padding: 8px 16px;
+  background: #4caf50;
+  color: white;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.uploadButton:hover {
+  opacity: 0.9;
+}
+
+.uploadButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #999;
+}
+
+.message {
+  max-width: 80%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  word-wrap: break-word;
+}
+
+.userMessage {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.assistantMessage {
+  align-self: flex-start;
+  background: #f0f0f0;
+  color: #333;
+}
+
+.messageContent {
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.typing {
+  display: inline-block;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.inputArea {
+  padding: 20px;
+  border-top: 1px solid #e0e0e0;
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 16px;
+  resize: none;
+  max-height: 150px;
+  min-height: 44px;
+  font-family: inherit;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.sendButton {
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+.sendButton:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.sendButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.emptyChat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #999;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sidebar {
+    background: #1a1a1a;
+    border-color: #3a3a3a;
+  }
+
+  .chatItem:hover {
+    background: #2a2a2a;
+  }
+
+  .main {
+    background: #0f0f0f;
+  }
+
+  .chatHeader {
+    border-color: #3a3a3a;
+  }
+
+  .chatHeader h1 {
+    color: #e0e0e0;
+  }
+
+  .documents {
+    color: #aaa;
+  }
+
+  .documentTag {
+    background: #2a2a2a;
+    color: #e0e0e0;
+  }
+
+  .assistantMessage {
+    background: #2a2a2a;
+    color: #e0e0e0;
+  }
+
+  .inputArea {
+    border-color: #3a3a3a;
+  }
+
+  .input {
+    background: #1a1a1a;
+    border-color: #3a3a3a;
+    color: #e0e0e0;
+  }
+
+  .emptyChat,
+  .emptyState {
+    color: #666;
+  }
+
+  .modal {
+    background: #1a1a1a;
+    color: #e0e0e0;
+  }
+
+  .modal p {
+    color: #aaa;
+  }
+
+  .headerEditButton {
+    background: #2a2a2a;
+    color: #e0e0e0;
+  }
+
+  .headerEditButton:hover {
+    background: #3a3a3a;
+  }
+
+  .headerEditInput {
+    background: #1a1a1a;
+    border-color: #667eea;
+    color: #e0e0e0;
+  }
+
+  .editInput {
+    background: #1a1a1a;
+    border-color: #667eea;
+    color: #e0e0e0;
+  }
+
+  .modalCancelButton {
+    background: #2a2a2a;
+    color: #e0e0e0;
+  }
+
+  .modalCancelButton:hover {
+    background: #3a3a3a;
+  }
+}
+
+/* Модальне вікно */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.modal h3 {
+  margin: 0 0 12px 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.modal p {
+  margin: 0 0 24px 0;
+  color: #666;
+  line-height: 1.5;
+}
+
+.modalButtons {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.modalDeleteButton,
+.modalCancelButton {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.modalDeleteButton {
+  background: #f44336;
+  color: white;
+}
+
+.modalDeleteButton:hover {
+  opacity: 0.9;
+}
+
+.modalCancelButton {
+  background: #e0e0e0;
+  color: #333;
+}
+
+.modalCancelButton:hover {
+  background: #d0d0d0;
+}
+
